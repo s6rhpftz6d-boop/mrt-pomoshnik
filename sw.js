@@ -1,8 +1,8 @@
 "use strict";
 const scope=self.registration.scope;
 const prefix="mrt-helper:"+scope+":";
-const CACHE=prefix+"3.2.0";
-const assets=["./","./index.html","./app.js","./trainer.html","./trainer.js","./mri-model.js","./brain-slice.js","./pwa.js","./manifest.webmanifest","./icon.svg"];
+const CACHE=prefix+"3.2.1";
+const assets=["./","./index.html","./app.js","./lesson-widgets.js","./trainer.html","./trainer.js","./mri-model.js","./brain-slice.js","./pwa.js","./manifest.webmanifest","./icon.svg"];
 const urls=new Set(assets.map(path=>new URL(path,scope).href));
 self.addEventListener("install",event=>{
  event.waitUntil(caches.open(CACHE).then(c=>c.addAll(assets)).then(()=>self.skipWaiting()));

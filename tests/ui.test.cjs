@@ -7,13 +7,18 @@ test("lessons, retry, progress migration, shuffle and corrupt data",()=>{
  const doc={getElementById:get,querySelectorAll:s=>s===".answer"?answer:[]};
  const context=vm.createContext({document:doc,window:{addEventListener(){}},location:{hash:""},localStorage:{getItem:()=>stored,setItem:(k,v)=>{assert.equal(k,"mrt30_done");stored=v;}}});
  vm.runInContext(source("app.js"),context);
- assert.equal(get("progressText").textContent,"2 из 9");
- assert.equal(vm.runInContext("lessons.length",context),9);
+ assert.equal(get("progressText").textContent,"2 из 16");
+ assert.equal(vm.runInContext("lessons.length",context),16);
  vm.runInContext("openLesson(1)",context);
  answer=[0,1,2].map(n=>({...elem("a"+n),dataset:{a:String(n)}}));
  vm.runInContext("checkAnswer(2)",context);assert.equal(answer[2].disabled,true);assert.equal(answer[0].disabled,false);
  vm.runInContext("checkAnswer(0)",context);assert.deepEqual(JSON.parse(stored),[0,3,1]);assert.ok(answer[0].classList.contains("correct"));
  assert.equal(vm.runInContext("new Set(Array.from({length:50},()=>shuffleAnswers(lessons[0]).map(x=>x.index).join(''))).size>1",context),true);
+ assert.deepEqual(JSON.parse(vm.runInContext("JSON.stringify(lessonOrder.slice(0,6))",context)),[0,1,2,9,10,11]);
+ vm.runInContext("openLesson(9)",context);
+ assert.match(get("lessonNumber").textContent,/УРОК 4 ИЗ 16/);
+ for(let i=0;i<3;i++){answer=[0,1,2].map(n=>({...elem("new"+n),dataset:{a:String(n)}}));vm.runInContext("checkAnswer(questionsFor(lessons[current])[questionIndex].correct)",context);if(i<2){assert.ok(!JSON.parse(stored).includes(9));get("quizNext").events.click();}}
+ assert.ok(JSON.parse(stored).includes(9));assert.ok(JSON.parse(stored).includes(3));
  stored="garbage";assert.equal(vm.runInContext("readProgress().length",context),0);
 });
 test("trainer events, presets, FOV, matrix, reset and drawing",()=>{
@@ -39,7 +44,7 @@ test("service worker precaches all files, isolates cache and avoids HTML fallbac
  const events={},removed=[],added=[];let cacheHit={ok:true},response;
  const self={registration:{scope:"https://example.test/mrt/"},addEventListener:(k,f)=>events[k]=f,skipWaiting:async()=>{},clients:{claim:async()=>{}}};
  const cache={addAll:async a=>added.push(...a),match:async()=>cacheHit,put:async()=>{}};
- const caches={open:async()=>cache,keys:async()=>["other-app","mrt-helper:https://example.test/mrt/:old","mrt-helper:https://example.test/mrt/:3.2.0"],delete:async k=>removed.push(k)};
+ const caches={open:async()=>cache,keys:async()=>["other-app","mrt-helper:https://example.test/mrt/:old","mrt-helper:https://example.test/mrt/:3.2.1"],delete:async k=>removed.push(k)};
  vm.runInNewContext(source("sw.js"),{self,caches,URL,fetch:async()=>({ok:false})});
  let p;events.install({waitUntil:x=>p=x});await p;
  for(const a of added){assert.ok(fs.existsSync(path.join(__dirname,"..",a)));}

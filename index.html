@@ -7,7 +7,7 @@
   <meta name="description" content="Учебный курс по МРТ для рентген-лаборантов: простые объяснения и практика.">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
-  <title>МРТ-Помощник 3.2</title>
+  <title>МРТ-Помощник 3.2.1</title>
   <style>
     :root{color-scheme:dark;--bg:#071521;--panel:#102536;--panel2:#142e42;--line:#24465d;--text:#e8f2f7;--muted:#a4bac8;--cyan:#54d4e8;--blue:#2c8caf;--green:#48c99a;--red:#ff7c83;--gold:#f2c66d}
     *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#102b3d 0,#071521 55%);color:var(--text);font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
@@ -31,10 +31,21 @@
     .actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:17px}.btn{border:0;border-radius:12px;padding:12px 16px;font:600 15px system-ui;cursor:pointer}.primary{background:var(--cyan);color:#06202c}.secondary{background:#1b3a4e;color:var(--text);border:1px solid var(--line)}.note{font-size:13px;color:var(--muted);margin-top:22px}
     .hidden{display:none!important}footer{text-align:center;color:#7892a2;font-size:12px;padding:24px 8px}
     @media(min-width:650px){.lessons{grid-template-columns:1fr 1fr}.hero{padding:25px}}
-  </style>
+   
+    .lw{padding:14px;background:#0b1c29;border:1px solid #2b4859;border-radius:15px;margin:17px 0;color:#e5f5ff;min-width:0}
+    .lw h4{margin:0 0 8px;font-size:16px}.lw svg{display:block;width:100%;height:auto}.lw-small,.lw small{display:block;color:#a9bfce;font-size:13px;margin:10px 0 0}
+    .lw-legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;margin:8px 0}.lw-legend span:first-child{color:#54d4e8}.lw-legend span:last-child{color:#f8c46b}
+    .lw-label{display:block;margin:12px 0;font-size:14px}.lw-label strong{float:right;color:#54d4e8}.lw input[type=range]{width:100%;display:block;min-height:32px;accent-color:#54d4e8;margin:5px 0}
+    .lw-metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px}.lw-metrics span{background:#122c3e;border-radius:9px;padding:8px;font-size:13px}.lw-metrics b{display:block;font-size:22px;color:#54d4e8}.lw-metrics span:last-child b{color:#f8c46b}
+    .lw-actions{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}.lw-actions .btn{font-size:14px;padding:10px;min-height:44px}.lw-actions .btn[aria-pressed=true]{border-color:#54d4e8;background:#163e4d}
+    .lw-slices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.lw-slices figure{margin:0;min-width:0;padding:7px;background:#101f2a;border-radius:9px}.lw-slices figcaption{font-weight:700;color:#54d4e8;margin:0 0 4px}.lw-slices small{line-height:1.35}
+    .lw-contrast{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}.lw-contrast svg{max-width:320px;margin:auto}.lw-bar{display:grid;grid-template-columns:1fr auto;gap:4px;font-size:13px;margin:8px 0}.lw-bar>div{grid-column:1;align-self:center;background:#31434d;border-radius:4px;height:12px;overflow:hidden}.lw-bar b{grid-column:2;grid-row:2}.lw-bar i{display:block;height:100%}
+    @media(min-width:650px){.lw-contrast{grid-template-columns:1fr 1fr;align-items:center}}
+    @media(max-width:360px){.lw-slices{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
-<header><div class="head"><div class="logo">🧲</div><div><h1>МРТ-Помощник 3.2</h1><p>Обучение МРТ с нуля · тёмная медицинская тема</p></div></div></header>
+<header><div class="head"><div class="logo">🧲</div><div><h1>МРТ-Помощник 3.2.1</h1><p>Обучение МРТ с нуля · тёмная медицинская тема</p></div></div></header>
 <main>
   <section id="home">
     <div class="hero">
@@ -42,7 +53,7 @@
       <h2>Разберём МРТ по шагам</h2>
       <p>Одна тема за раз. Простое объяснение, наглядный пример и короткая проверка понимания.</p>
       <div class="progressline"><span id="progress"></span></div>
-      <div class="progresslabel"><span>Пройдено уроков</span><span id="progressText">0 из 9</span></div>
+      <div class="progresslabel"><span>Пройдено уроков</span><span id="progressText">0 из 16</span></div>
     </div>
     <section class="panel">
   <h2 class="section-title" style="margin-top:0">Практика: тренажёр МРТ</h2>
@@ -63,8 +74,9 @@
       <div class="actions"><button class="btn secondary" id="prev">← Предыдущий</button><button class="btn primary" id="next">Следующий урок →</button></div>
     </article>
   </section>
-  <footer>МРТ-Помощник · учебная версия 3.2</footer>
+  <footer>МРТ-Помощник · учебная версия 3.2.1</footer>
 </main>
+<script src="./lesson-widgets.js"></script>
 <script src="./app.js"></script>
 <script src="./pwa.js"></script>
 </body></html>

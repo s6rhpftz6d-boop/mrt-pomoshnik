@@ -18,3 +18,10 @@
 
 ## Проверка
 `node --test tests/*.test.cjs`. Для проверки интерфейса запустить локальный статический сервер, например `python3 -m http.server 8000`, открыть http://localhost:8000. Проверить уроки, прогресс после перезагрузки, повтор неверного ответа, тренажёр и offline/reload. Публикация и проверка Safari/iPhone — отдельный этап.
+
+## 3.2.1 — уроки контраста
+Семь новых уроков T1, T2, T1/T2/PD/FLAIR, TR/TE, STIR, DWI и ADC. 16 уроков всего. Исходные индексы девяти старых уроков и ключ прогресса сохранены; новый порядок задаёт lessonOrder. Для новых уроков требуется пройти все три вопроса. Изображения — оригинальные схематические рисунки, а не клинические снимки.
+
+Источники по физике и FLAIR: https://academic.oup.com/pmj/article/99/1174/894/7148067 и https://larsonlab.github.io/MRI-education-resources/Basic%20Contrast%20Mechanisms.html ; https://onlinelibrary.wiley.com/doi/full/10.1002/jmri.25737 . Модель FLAIR использует идеальную повторяемую IR spin-echo формулу PD × |1−2exp(−TI/T1)+exp(−TR/T1)| × exp(−TE/T2), TI рассчитан для условного ликвора. Не клинический протокол.
+
+STIR и DWI/ADC: https://pmc.ncbi.nlm.nih.gov/articles/PMC8643382/ ; https://pmc.ncbi.nlm.nih.gov/articles/PMC12963196/ ; https://pmc.ncbi.nlm.nih.gov/articles/PMC4500813/ . Условные параметры, схемы не клинические.
