@@ -7,7 +7,7 @@
   <meta name="description" content="Учебный курс по МРТ для рентген-лаборантов: простые объяснения и практика.">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
-  <title>МРТ-Помощник 3.2.1</title>
+  <title>МРТ-Помощник 4.0</title>
   <style>
     :root{color-scheme:dark;--bg:#071521;--panel:#102536;--panel2:#142e42;--line:#24465d;--text:#e8f2f7;--muted:#a4bac8;--cyan:#54d4e8;--blue:#2c8caf;--green:#48c99a;--red:#ff7c83;--gold:#f2c66d}
     *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#102b3d 0,#071521 55%);color:var(--text);font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
@@ -42,41 +42,52 @@
     .lw-contrast{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}.lw-contrast svg{max-width:320px;margin:auto}.lw-bar{display:grid;grid-template-columns:1fr auto;gap:4px;font-size:13px;margin:8px 0}.lw-bar>div{grid-column:1;align-self:center;background:#31434d;border-radius:4px;height:12px;overflow:hidden}.lw-bar b{grid-column:2;grid-row:2}.lw-bar i{display:block;height:100%}
     @media(min-width:650px){.lw-contrast{grid-template-columns:1fr 1fr;align-items:center}}
     @media(max-width:360px){.lw-slices{grid-template-columns:1fr}}
+
+    .practice-menu{display:grid;gap:10px}
+    .practice-link{display:flex;align-items:center;gap:13px;border:1px solid var(--line);background:var(--panel);padding:16px;border-radius:16px;text-decoration:none;color:var(--text);min-height:82px}
+    .practice-link:hover,.practice-link:focus-visible{border-color:var(--cyan);background:var(--panel2)}.practice-icon{width:44px;height:44px;display:grid;place-items:center;flex:none;border-radius:12px;background:#1a3b50;color:var(--cyan);font-size:27px;font-weight:600}
+    .practice-copy{flex:1;min-width:0}.practice-copy strong{display:block;font-size:17px}.practice-copy small{display:block;font-size:14px;color:var(--muted);margin-top:3px}.practice-status{color:var(--cyan);font-size:23px}
+    .reference-card{border:1px solid var(--line);background:var(--panel);border-radius:15px;margin:10px 0;padding:16px}.reference-card h3{margin:0 0 7px;font-size:17px;color:var(--cyan)}.reference-card p{margin:0;line-height:1.55}.muted{color:var(--muted);margin:0 0 17px}
+    .practice-quiz h3{margin:0}.sources{margin:22px 0;color:var(--muted);font-size:14px}.sources summary{cursor:pointer;color:var(--cyan)}.sources a{color:var(--cyan);overflow-wrap:anywhere}.actions a{text-decoration:none;display:inline-block}.back{display:inline-block;text-decoration:none;min-height:44px}
+    .plane-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.plane-grid>div{display:grid;justify-items:center;gap:5px}.plane{height:92px;width:62px;border-radius:45% 45% 35% 35%;background:#213b4d;border:2px solid #6b90a3;position:relative;display:block}.plane:after{content:"";position:absolute;background:var(--cyan);box-shadow:0 0 8px #54d4e866}.plane.axial:after{top:46%;left:-8px;right:-8px;height:5px}.plane.sagittal:after{top:-5px;bottom:-5px;left:46%;width:5px}.plane.coronal:after{top:8%;bottom:8%;left:10%;right:10%;background:#54d4e84d;border:2px solid var(--cyan)}.plane-grid small{font-size:12px}
+    @media(min-width:650px){.practice-menu{grid-template-columns:1fr 1fr}.practice-link:last-child{grid-column:1/-1}}
+    @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header><div class="head"><div class="logo">🧲</div><div><h1>МРТ-Помощник 3.2.1</h1><p>Обучение МРТ с нуля · тёмная медицинская тема</p></div></div></header>
+<header><div class="head"><div class="logo">🧲</div><div><h1>МРТ-Помощник 4.0</h1><p>Практическое руководство рентгенолаборанта</p></div></div></header>
 <main>
   <section id="home">
-    <div class="hero">
-      <div class="eyebrow">Учебный маршрут</div>
-      <h2>Разберём МРТ по шагам</h2>
-      <p>Одна тема за раз. Простое объяснение, наглядный пример и короткая проверка понимания.</p>
+    <div class="hero"><h2>Работа на МРТ</h2><p>Укладка, планирование, последовательности и контроль качества по готовым протоколам.</p>
+      <div class="progressline"><span id="practiceProgress"></span></div>
+      <div class="progresslabel"><span>Практические разделы</span><span id="practiceProgressText">0 из 9</span></div>
+    </div>
+    <nav id="practiceMenu" aria-label="Практические разделы" class="practice-menu"></nav>
+    <p class="note">Учебный справочник. Не заменяет утверждённые протоколы, инструкции производителя и решения врача.</p>
+  </section>
+  <section id="practice" class="hidden"></section>
+  <section id="theory" class="hidden">
+    <a class="back" href="#">К разделам</a>
+    <div class="hero"><h2>Подробная теория</h2><p>Дополнительные уроки и тренажёры. Старый прогресс сохранён.</p>
       <div class="progressline"><span id="progress"></span></div>
       <div class="progresslabel"><span>Пройдено уроков</span><span id="progressText">0 из 16</span></div>
     </div>
-    <section class="panel">
-  <h2 class="section-title" style="margin-top:0">Практика: тренажёр МРТ</h2>
-  <p class="bodycopy">Изучай влияние TR, TE, FOV, матрицы, толщины среза и NEX на изображение.</p>
-  <a class="btn primary" href="./trainer.html" style="display:inline-block;text-decoration:none">Открыть тренажёр →</a>
-</section>
-     <h2 class="section-title">Уроки курса</h2>
     <div class="lessons" id="lessons"></div>
-    <p class="note">Курс предназначен для обучения. Он не заменяет утверждённые протоколы, инструкции производителя и решения врача-рентгенолога. Не меняй параметры клинических исследований самостоятельно на основании учебного примера.</p>
   </section>
   <section id="study" class="hidden">
-    <button class="back" id="back">← К списку уроков</button>
+    <button class="back" id="back">К теории</button>
     <article class="panel">
       <div class="eyebrow" id="lessonNumber"></div>
       <h2 class="lesson-title" id="lessonTitle"></h2>
       <div class="bodycopy" id="lessonBody"></div>
       <div class="quiz" id="quiz"></div>
-      <div class="actions"><button class="btn secondary" id="prev">← Предыдущий</button><button class="btn primary" id="next">Следующий урок →</button></div>
+      <div class="actions"><button class="btn secondary" id="prev">Предыдущий</button><button class="btn primary" id="next">Следующий урок</button></div>
     </article>
   </section>
-  <footer>МРТ-Помощник · учебная версия 3.2.1</footer>
+  <footer>МРТ-Помощник · учебная версия 4.0</footer>
 </main>
 <script src="./lesson-widgets.js"></script>
+<script src="./practice.js"></script>
 <script src="./app.js"></script>
 <script src="./pwa.js"></script>
 </body></html>

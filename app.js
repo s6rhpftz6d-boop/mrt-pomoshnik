@@ -163,17 +163,60 @@ function shuffleAnswers(l){
   return options;
 }
 function goLesson(i){location.hash="lesson-"+(i+1);}
+let practiceDone=typeof Practice!=="undefined"?Practice.readDone(localStorage):[];
+function showOnly(id){for(const key of ["home","study","practice","theory"]){$(key).classList[key===id?"remove":"add"]("hidden");}}
 function route(){
   const m=location.hash.match(/^#lesson-(\d+)$/);
   const i=m?Number(m[1])-1:-1;
-  if(i>=0&&i<lessons.length)openLesson(i);else renderHome();
+  if(i>=0&&i<lessons.length){openLesson(i);return;}
+  if(location.hash==="#theory"){renderTheory();return;}
+  if(typeof Practice!=="undefined"){
+    const section=Practice.sections.find(s=>location.hash==="#section-"+s.id);
+    if(section){renderPractice(section);return;}
+  }
+  renderHome();
 }
 function renderHome(){
-  unmountWidget();
-  $("home").classList.remove("hidden"); $("study").classList.add("hidden");
-  $("lessons").innerHTML = lessonOrder.map((i,pos)=>{const l=lessons[i];return `<button class="lesson" data-i="${i}"><span class="num">${String(pos+1).padStart(2,"0")}</span><span><strong>${l.title}</strong><small>${l.sub}</small></span><span class="status">${completed.includes(i)?"✓":""}</span></button>`;}).join("");
+  unmountWidget();showOnly("home");
+  if(typeof Practice!=="undefined"){
+    $("practiceMenu").innerHTML=Practice.menu(practiceDone);
+    $("practiceProgress").style.width=(practiceDone.length/Practice.sections.length*100)+"%";
+    $("practiceProgressText").textContent=practiceDone.length+" из "+Practice.sections.length;
+  }
+  updateProgress();
+}
+function renderTheory(){
+  unmountWidget();showOnly("theory");
+  $("lessons").innerHTML=lessonOrder.map((i,pos)=>{const l=lessons[i];return `<button class="lesson" data-i="${i}"><span class="num">${String(pos+1).padStart(2,"0")}</span><span><strong>${l.title}</strong><small>${l.sub}</small></span><span class="status">${completed.includes(i)?"✓":""}</span></button>`;}).join("");
   document.querySelectorAll(".lesson").forEach(b=>b.addEventListener("click",()=>goLesson(Number(b.dataset.i))));
   updateProgress();
+}
+function renderPractice(section){
+  unmountWidget();showOnly("practice");
+  $("practice").innerHTML=Practice.sectionHTML(section,practiceDone);
+  $("practiceBack").addEventListener("click",()=>location.hash="");
+  const comparison=$("practice").querySelector?.("[data-practice-compare]");
+  if(comparison&&typeof LessonWidgets!=="undefined"){
+    comparison.innerHTML='<div class="lw"><h4>Один условный срез мозга</h4><div class="lw-slices">'+["T1","T2","FLAIR"].map(m=>`<figure><figcaption>${m}</figcaption>${LessonWidgets.brain(LessonWidgets.values(m),false,true)}</figure>`).join("")+'</div><small>Синтетические схемы, не реальные снимки. Сравни ликвор и ткани.</small></div>';
+  }
+  const anatomy=$("practice").querySelector?.("[data-practice-anatomy]");
+  if(anatomy&&typeof LessonWidgets!=="undefined"){
+    anatomy.innerHTML='<div class="lw"><h4>Ориентиры мозга — условный аксиальный срез</h4><div class="lw-contrast"><div>'+LessonWidgets.brain(LessonWidgets.values("T2"),false,true)+'</div><p>Ликвор светлый, белое и серое вещество имеют различный сигнал. Сначала найди среднюю линию, затем боковые желудочки и окружающие ткани.</p></div><small>Упрощённая схема, не клинический снимок.</small></div>';
+  }
+  const buttons=[...document.querySelectorAll("[data-practice-answer]")];
+  buttons.forEach(b=>b.addEventListener("click",()=>{
+    if(b.disabled)return;
+    const correct=Number(b.dataset.practiceAnswer)===section.quiz.correct;
+    b.classList.add(correct?"correct":"wrong");b.disabled=true;
+    if(!correct){$("practiceFeedback").textContent="Не совсем. Попробуй ещё раз.";return;}
+    buttons.forEach(x=>x.disabled=true);
+    $("practiceFeedback").textContent="Верно. "+section.quiz.why;
+    if(!practiceDone.includes(section.id)){
+      practiceDone.push(section.id);
+      try{localStorage.setItem(Practice.key,JSON.stringify(practiceDone));}
+      catch{$("practiceFeedback").textContent+=" Прогресс сохранён только до закрытия страницы.";}
+    }
+  }));
 }
 function updateProgress(){
   $("progress").style.width = (completed.length/lessons.length*100)+"%";
@@ -183,7 +226,7 @@ function openLesson(i){
   unmountWidget();
   current=i; questionIndex=0; quizFinished=false; const l=lessons[i];
   const pos=lessonOrder.indexOf(i);
-  $("home").classList.add("hidden"); $("study").classList.remove("hidden");
+  showOnly("study");
   $("lessonNumber").textContent=`УРОК ${pos+1} ИЗ ${lessons.length}`;
   $("lessonTitle").textContent=l.title; $("lessonBody").innerHTML=l.body;
   if(l.widget&&typeof LessonWidgets!=="undefined")widgetCleanup=LessonWidgets.mount($("lessonBody"),l.widget);
@@ -208,8 +251,8 @@ function checkAnswer(choice){
  if(!completed.includes(current)){completed.push(current);saveProgress();}
  if(all.length>1)$("feedback").textContent+=" Урок пройден: все вопросы решены.";
 }
-$("back").addEventListener("click",()=>{location.hash="";});
+$("back").addEventListener("click",()=>{location.hash="theory";});
 $("prev").addEventListener("click",()=>goLesson(lessonOrder[Math.max(0,lessonOrder.indexOf(current)-1)]));
-$("next").addEventListener("click",()=>lessonOrder.indexOf(current)===lessons.length-1?location.hash="":goLesson(lessonOrder[lessonOrder.indexOf(current)+1]));
+$("next").addEventListener("click",()=>lessonOrder.indexOf(current)===lessons.length-1?location.hash="theory":goLesson(lessonOrder[lessonOrder.indexOf(current)+1]));
 window.addEventListener("hashchange",()=>{route();window.scrollTo(0,0);});
 route();

@@ -44,7 +44,7 @@ test("service worker precaches all files, isolates cache and avoids HTML fallbac
  const events={},removed=[],added=[];let cacheHit={ok:true},response;
  const self={registration:{scope:"https://example.test/mrt/"},addEventListener:(k,f)=>events[k]=f,skipWaiting:async()=>{},clients:{claim:async()=>{}}};
  const cache={addAll:async a=>added.push(...a),match:async()=>cacheHit,put:async()=>{}};
- const caches={open:async()=>cache,keys:async()=>["other-app","mrt-helper:https://example.test/mrt/:old","mrt-helper:https://example.test/mrt/:3.2.1"],delete:async k=>removed.push(k)};
+ const caches={open:async()=>cache,keys:async()=>["other-app","mrt-helper:https://example.test/mrt/:old","mrt-helper:https://example.test/mrt/:4.0"],delete:async k=>removed.push(k)};
  vm.runInNewContext(source("sw.js"),{self,caches,URL,fetch:async()=>({ok:false})});
  let p;events.install({waitUntil:x=>p=x});await p;
  for(const a of added){assert.ok(fs.existsSync(path.join(__dirname,"..",a)));}
