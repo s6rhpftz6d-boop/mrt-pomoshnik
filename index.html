@@ -7,7 +7,7 @@
   <meta name="description" content="Учебный курс по МРТ для рентген-лаборантов: простые объяснения и практика.">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
-  <title>МРТ-Помощник 4.0</title>
+  <title>МРТ-Помощник 4.1</title>
   <style>
     :root{color-scheme:dark;--bg:#071521;--panel:#102536;--panel2:#142e42;--line:#24465d;--text:#e8f2f7;--muted:#a4bac8;--cyan:#54d4e8;--blue:#2c8caf;--green:#48c99a;--red:#ff7c83;--gold:#f2c66d}
     *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#102b3d 0,#071521 55%);color:var(--text);font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
@@ -52,15 +52,24 @@
     .plane-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.plane-grid>div{display:grid;justify-items:center;gap:5px}.plane{height:92px;width:62px;border-radius:45% 45% 35% 35%;background:#213b4d;border:2px solid #6b90a3;position:relative;display:block}.plane:after{content:"";position:absolute;background:var(--cyan);box-shadow:0 0 8px #54d4e866}.plane.axial:after{top:46%;left:-8px;right:-8px;height:5px}.plane.sagittal:after{top:-5px;bottom:-5px;left:46%;width:5px}.plane.coronal:after{top:8%;bottom:8%;left:10%;right:10%;background:#54d4e84d;border:2px solid var(--cyan)}.plane-grid small{font-size:12px}
     @media(min-width:650px){.practice-menu{grid-template-columns:1fr 1fr}.practice-link:last-child{grid-column:1/-1}}
     @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+    .implant-box{background:var(--panel);padding:14px;border:1px solid var(--line);border-radius:16px;margin:12px 0}
+    .implant-box h3{margin:0 0 12px;color:var(--cyan)}.implant-box label{display:block;color:var(--muted);font-size:14px}
+    .implant-box input{font:inherit;width:100%;margin:5px 0 10px;padding:12px;border-radius:10px;border:1px solid var(--line);background:#091b29;color:var(--text);min-height:44px}
+    .implant-legend{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 14px}.mr-status{display:inline-block;font-size:13px;font-weight:700;line-height:1.35;padding:5px 8px;border-radius:8px;white-space:normal}
+    .mr-status.ok{color:#8ce5b5;background:#163e30;border:1px solid #347a53}.mr-status.check{color:#ffe49e;background:#4b3919;border:1px solid #9a7633}.mr-status.stop{color:#ffb5b5;background:#4c232c;border:1px solid #9b505a}
+    .implant-table-wrap{overflow-x:auto}.implant-table{border-collapse:collapse;width:100%;text-align:left;table-layout:fixed;font-size:14px}.implant-table th,.implant-table td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}.implant-table thead th{color:var(--cyan);font-size:13px}.implant-table th:first-child{width:29%}.implant-table th:nth-child(2){width:29%}.implant-table td{color:#d8e6ed}.implant-table th[scope=row]{font-weight:650}
+    .artifact-example{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0 4px}.artifact-example figure{margin:0;text-align:center}.artifact-example canvas{width:100%;max-width:180px;height:auto;display:block;margin:auto;border-radius:10px}.artifact-example figcaption{font-size:14px;color:var(--muted);padding:5px 0}
+    @media(max-width:480px){.implant-table{font-size:13px}.implant-table th,.implant-table td{padding:8px 4px}.implant-table .mr-status{font-size:12px;padding:4px 5px}}
 </style>
 </head>
 <body>
-<header><div class="head"><div class="logo">🧲</div><div><h1>МРТ-Помощник 4.0</h1><p>Практическое руководство рентгенолаборанта</p></div></div></header>
+<header><div class="head"><div class="logo">🧲</div><div><h1>МРТ-Помощник 4.1</h1><p>Практическое руководство рентгенолаборанта</p></div></div></header>
 <main>
   <section id="home">
-    <div class="hero"><h2>Работа на МРТ</h2><p>Укладка, планирование, последовательности и контроль качества по готовым протоколам.</p>
+    <div class="hero"><h2>Работа на МРТ</h2><p>Быстрые подсказки для работы по готовым протоколам.</p>
       <div class="progressline"><span id="practiceProgress"></span></div>
-      <div class="progresslabel"><span>Практические разделы</span><span id="practiceProgressText">0 из 9</span></div>
+      <div class="progresslabel"><span>Практические разделы</span><span id="practiceProgressText">0 из 7</span></div>
     </div>
     <nav id="practiceMenu" aria-label="Практические разделы" class="practice-menu"></nav>
     <p class="note">Учебный справочник. Не заменяет утверждённые протоколы, инструкции производителя и решения врача.</p>
@@ -84,7 +93,7 @@
       <div class="actions"><button class="btn secondary" id="prev">Предыдущий</button><button class="btn primary" id="next">Следующий урок</button></div>
     </article>
   </section>
-  <footer>МРТ-Помощник · учебная версия 4.0</footer>
+  <footer>МРТ-Помощник · учебная версия 4.1</footer>
 </main>
 <script src="./lesson-widgets.js"></script>
 <script src="./practice.js"></script>

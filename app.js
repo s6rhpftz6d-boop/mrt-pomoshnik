@@ -171,7 +171,8 @@ function route(){
   if(i>=0&&i<lessons.length){openLesson(i);return;}
   if(location.hash==="#theory"){renderTheory();return;}
   if(typeof Practice!=="undefined"){
-    const section=Practice.sections.find(s=>location.hash==="#section-"+s.id);
+    const requested=location.hash==="#section-position"||location.hash==="#section-anatomy"?"#section-planning":location.hash;
+    const section=Practice.sections.find(s=>requested==="#section-"+s.id);
     if(section){renderPractice(section);return;}
   }
   renderHome();
@@ -180,8 +181,8 @@ function renderHome(){
   unmountWidget();showOnly("home");
   if(typeof Practice!=="undefined"){
     $("practiceMenu").innerHTML=Practice.menu(practiceDone);
-    $("practiceProgress").style.width=(practiceDone.length/Practice.sections.length*100)+"%";
-    $("practiceProgressText").textContent=practiceDone.length+" из "+Practice.sections.length;
+    $("practiceProgress").style.width=(Practice.activeDone(practiceDone).length/Practice.sections.length*100)+"%";
+    $("practiceProgressText").textContent=Practice.activeDone(practiceDone).length+" из "+Practice.sections.length;
   }
   updateProgress();
 }
@@ -197,12 +198,16 @@ function renderPractice(section){
   $("practiceBack").addEventListener("click",()=>location.hash="");
   const comparison=$("practice").querySelector?.("[data-practice-compare]");
   if(comparison&&typeof LessonWidgets!=="undefined"){
-    comparison.innerHTML='<div class="lw"><h4>Один условный срез мозга</h4><div class="lw-slices">'+["T1","T2","FLAIR"].map(m=>`<figure><figcaption>${m}</figcaption>${LessonWidgets.brain(LessonWidgets.values(m),false,true)}</figure>`).join("")+'</div><small>Синтетические схемы, не реальные снимки. Сравни ликвор и ткани.</small></div>';
+    comparison.innerHTML='<div class="lw"><h4>Один условный срез мозга</h4><div class="lw-slices">'+["T1","T2","PD","FLAIR"].map(m=>`<figure><figcaption>${m}</figcaption>${LessonWidgets.brain(LessonWidgets.values(m),false,true)}</figure>`).join("")+'</div><small>Синтетические схемы, не реальные снимки. Сравни ликвор и ткани.</small></div>';
   }
-  const anatomy=$("practice").querySelector?.("[data-practice-anatomy]");
-  if(anatomy&&typeof LessonWidgets!=="undefined"){
-    anatomy.innerHTML='<div class="lw"><h4>Ориентиры мозга — условный аксиальный срез</h4><div class="lw-contrast"><div>'+LessonWidgets.brain(LessonWidgets.values("T2"),false,true)+'</div><p>Ликвор светлый, белое и серое вещество имеют различный сигнал. Сначала найди среднюю линию, затем боковые желудочки и окружающие ткани.</p></div><small>Упрощённая схема, не клинический снимок.</small></div>';
+  if(section.id==="safety"){
+    const input=$("implantSearch");
+    input.addEventListener("input",()=>{
+      $("implantRows").innerHTML=Practice.implantRows(input.value);
+      $("implantCount").textContent="Найдено: "+Practice.filterImplants(input.value).length;
+    });
   }
+  if(section.id==="artifacts"){document.querySelectorAll("canvas[data-artifact]").forEach(c=>Practice.drawArtifact(c,c.dataset.artifact));}
   const buttons=[...document.querySelectorAll("[data-practice-answer]")];
   buttons.forEach(b=>b.addEventListener("click",()=>{
     if(b.disabled)return;
