@@ -1,0 +1,13 @@
+const test=require("node:test");
+const assert=require("node:assert/strict");
+const M=require("../mri-model.js");
+const base=M.calculate(M.initial);
+const calc=overrides=>M.calculate({...M.initial,...overrides});
+const near=(x,y)=>assert.ok(Math.abs(x-y)<1e-9,x+" != "+y);
+test("baseline pixel, voxel, SNR and scan time",()=>{near(base.pixel,.9375);near(base.voxel,3.515625);near(base.snr,1);near(base.seconds,153.6);});
+test("double thickness doubles SNR, not time",()=>{near(calc({th:8}).snr,2);near(calc({th:8}).timeRatio,1);});
+test("four averages double SNR and quadruple time",()=>{near(calc({nex:4}).snr,2);near(calc({nex:4}).timeRatio,4);});
+test("FOV affects both dimensions and signal",()=>{near(calc({fov:120}).pixel,base.pixel/2);near(calc({fov:120}).snr,.25);});
+test("matrix changes pixel, SNR and phase encode time",()=>{near(calc({mat:512}).pixel,base.pixel/2);near(calc({mat:512}).timeRatio,2);near(calc({mat:512}).snr,Math.sqrt(2)/4);});
+test("TR and TE change tissue signal and relative contrast",()=>{assert.ok(calc({tr:4000}).signals.white>base.signals.white);assert.ok(calc({te:100}).signals.white<base.signals.white);assert.ok(base.signals.white>base.signals.fluid);const t2=calc(M.presets.T2);assert.ok(t2.signals.fluid>t2.signals.white);});
+test("invalid inputs rejected",()=>{assert.throws(()=>calc({mat:0}));assert.throws(()=>calc({te:600}));assert.throws(()=>calc({tr:NaN}));});

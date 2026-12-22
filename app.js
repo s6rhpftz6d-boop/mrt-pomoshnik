@@ -59,11 +59,36 @@ const lessons = [
 
 const $ = id => document.getElementById(id);
 let current = 0;
-let completed = JSON.parse(localStorage.getItem("mrt30_done") || "[]");
+const PROGRESS_KEY="mrt30_done";
+function readProgress(){
+  try{
+    const saved=JSON.parse(localStorage.getItem(PROGRESS_KEY)||"[]");
+    return Array.isArray(saved)?[...new Set(saved.filter(i=>Number.isInteger(i)&&i>=0&&i<lessons.length))]:[];
+  }catch{return [];}
+}
+let completed=readProgress();
+function saveProgress(){
+  try{localStorage.setItem(PROGRESS_KEY,JSON.stringify(completed));}
+  catch{$("feedback").textContent+=" Прогресс сохранён только до закрытия страницы.";}
+}
+function shuffleAnswers(l){
+  const options=l.a.map((text,index)=>({text,index}));
+  for(let i=options.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [options[i],options[j]]=[options[j],options[i]];
+  }
+  return options;
+}
+function goLesson(i){location.hash="lesson-"+(i+1);}
+function route(){
+  const m=location.hash.match(/^#lesson-(\d+)$/);
+  const i=m?Number(m[1])-1:-1;
+  if(i>=0&&i<lessons.length)openLesson(i);else renderHome();
+}
 function renderHome(){
   $("home").classList.remove("hidden"); $("study").classList.add("hidden");
   $("lessons").innerHTML = lessons.map((l,i)=>`<button class="lesson" data-i="${i}"><span class="num">${String(i+1).padStart(2,"0")}</span><span><strong>${l.title}</strong><small>${l.sub}</small></span><span class="status">${completed.includes(i)?"✓":""}</span></button>`).join("");
-  document.querySelectorAll(".lesson").forEach(b=>b.addEventListener("click",()=>openLesson(Number(b.dataset.i))));
+  document.querySelectorAll(".lesson").forEach(b=>b.addEventListener("click",()=>goLesson(Number(b.dataset.i))));
   updateProgress();
 }
 function updateProgress(){
@@ -72,22 +97,27 @@ function updateProgress(){
 }
 function openLesson(i){
   current=i; const l=lessons[i];
+  const options=shuffleAnswers(l);
   $("home").classList.add("hidden"); $("study").classList.remove("hidden");
   $("lessonNumber").textContent=`УРОК ${i+1} ИЗ ${lessons.length}`;
   $("lessonTitle").textContent=l.title; $("lessonBody").innerHTML=l.body;
-  $("quiz").innerHTML=`<h3>Проверим, как поняла</h3><p>${l.q}</p>${l.a.map((a,j)=>`<button class="answer" data-a="${j}">${a}</button>`).join("")}<div class="feedback" id="feedback"></div>`;
+  $("quiz").innerHTML=`<h3>Проверим, как поняла</h3><p>${l.q}</p>${options.map(o=>`<button class="answer" data-a="${o.index}">${o.text}</button>`).join("")}<div class="feedback" id="feedback" aria-live="polite"></div>`;
   document.querySelectorAll(".answer").forEach(b=>b.addEventListener("click",()=>checkAnswer(Number(b.dataset.a))));
   $("prev").disabled=i===0; $("prev").style.opacity=i===0?".4":"1";
   $("next").textContent=i===lessons.length-1?"К списку уроков":"Следующий урок →";
 }
 function checkAnswer(choice){
   const l=lessons[current], buttons=[...document.querySelectorAll(".answer")];
-  buttons.forEach((b,i)=>{b.disabled=true;if(i===l.correct)b.classList.add("correct");else if(i===choice)b.classList.add("wrong");});
-  $("feedback").textContent=(choice===l.correct?"Верно. ":"Не совсем. ")+l.why;
-  if(choice===l.correct&&!completed.includes(current)){completed.push(current);localStorage.setItem("mrt30_done",JSON.stringify(completed));}
+  const selected=buttons.find(b=>Number(b.dataset.a)===choice);
+  if(!selected||selected.disabled)return;
+  if(choice!==l.correct){selected.classList.add("wrong");selected.disabled=true;$("feedback").textContent="Не совсем. Попробуй ещё раз.";return;}
+  buttons.forEach(b=>b.disabled=true);
+  selected.classList.add("correct");
+  $("feedback").textContent="Верно. "+l.why;
+  if(!completed.includes(current)){completed.push(current);saveProgress();}
 }
-$("back").addEventListener("click",renderHome);
-$("prev").addEventListener("click",()=>openLesson(Math.max(0,current-1)));
-$("next").addEventListener("click",()=>current===lessons.length-1?renderHome():openLesson(current+1));
-renderHome();
-if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}
+$("back").addEventListener("click",()=>{location.hash="";});
+$("prev").addEventListener("click",()=>goLesson(Math.max(0,current-1)));
+$("next").addEventListener("click",()=>current===lessons.length-1?location.hash="":goLesson(current+1));
+window.addEventListener("hashchange",()=>{route();window.scrollTo(0,0);});
+route();

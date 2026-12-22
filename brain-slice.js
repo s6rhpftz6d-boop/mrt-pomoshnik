@@ -9,204 +9,161 @@
   panel.className = "panel";
   panel.innerHTML = `
     <h2>Визуализация МРТ-среза</h2>
-    <p class="sub">Учебная модель аксиального среза головного мозга</p>
-    <p><b>Выбери контраст:</b></p>
+    <p class="sub">Схематический срез, не диагностическое изображение. Контраст рассчитан по условным T1/T2/PD тканей; масштаб, дискретизация и шум моделируются.</p>
+    <p><b>Выбери настройки учебного spin echo:</b></p>
     <div id="contrastModes" style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
       <button type="button" data-mode="T1">T1</button>
       <button type="button" data-mode="T2">T2</button>
       <button type="button" data-mode="PD">PD</button>
     </div>
-    <p id="modeInfo" class="sub">T1 — ликвор тёмный, белое вещество светлее серого.</p>
+    <p id="modeInfo" class="sub">Учебный пресет T1.</p>
   `;
   panel.appendChild(canvas);
-  document.querySelector("main").prepend(panel);
+  const main=document.querySelector("main");
+  main.insertBefore(panel,main.children[1]||null);
 
   const ctx = canvas.getContext("2d");
-  let mode = "T1";
-
-  const descriptions = {
-    T1: "T1 — ликвор тёмный, белое вещество светлее серого.",
-    T2: "T2 — ликвор светлый, жидкость имеет высокий сигнал.",
-    PD: "PD — контраст преимущественно зависит от плотности протонов."
-  };
-
-  function draw() {
-    const tr = +document.querySelector("#tr").value;
-    const te = +document.querySelector("#te").value;
-    const mat = +document.querySelector("#mat").value;
-    const nex = +document.querySelector("#nex").value;
-    const th = +document.querySelector("#th").value;
-
-    let cortex, white, deep, fluid;
-
-    if (mode === "T1") {
-      cortex = "#8999a5";
-      white = "#d5dfe6";
-      deep = "#8295a3";
-      fluid = "#354c5d";
-    } else if (mode === "T2") {
-      cortex = "#aebdca";
-      white = "#687f90";
-      deep = "#8299a8";
-      fluid = "#e5edf3";
-    } else {
-      cortex = "#a0adb7";
-      white = "#bac7d0";
-      deep = "#9baab5";
-      fluid = "#71899a";
-    }
-
-    ctx.fillStyle = "#06131e";
-    ctx.fillRect(0, 0, 420, 340);
-
-    ctx.save();
-    ctx.translate(210, 170);
+  const scene = document.createElement("canvas");
+  scene.width=420; scene.height=340;
+  const paint=scene.getContext("2d");
+  function draw(event) {
+    const v=event?.detail?.v || Object.fromEntries(["tr","te","th","mat","fov","nex"].map(k=>[k,Number(document.getElementById(k).value)]));
+    const r=event?.detail?.r || MRIModel.calculate(v);
+    const preset=Object.entries(MRIModel.presets).find(([,p])=>p.tr===v.tr&&p.te===v.te)?.[0];
+    const g=s=>{const x=Math.round(Math.max(0,Math.min(255,s*255)));return 'rgb('+x+','+x+','+x+')';};
+    const {cortex,white,deep,fluid}=Object.fromEntries(Object.entries(r.signals).map(([k,s])=>[k,g(s)]));
+    document.getElementById("modeInfo").textContent=(preset ? "Пресет "+preset : "Свои TR/TE")+" · FOV "+v.fov+" мм · фиксированная шкала яркости";
+    document.querySelectorAll("#contrastModes button").forEach(b=>{
+      const active=b.dataset.mode===preset;
+      b.style.background=active?"#54d4e8":"#1b3a4e";
+      b.style.color=active?"#06202c":"#e8f2f7";
+      b.setAttribute("aria-pressed",String(active));
+    });
+    paint.fillStyle="#080808";
+    paint.fillRect(0,0,420,340);
+    paint.save();
+    paint.translate(210,170);
+    paint.scale(240/v.fov,240/v.fov);
 
     // Контур головы
-    ctx.beginPath();
-    ctx.ellipse(0, 0, 142, 155, 0, 0, Math.PI * 2);
-    ctx.fillStyle = "#273b4b";
-    ctx.fill();
+    paint.beginPath();
+    paint.ellipse(0, 0, 142, 155, 0, 0, Math.PI * 2);
+    paint.fillStyle = "#242424";
+    paint.fill();
 
     // Контур мозга
-    ctx.beginPath();
-    ctx.ellipse(0, -4, 126, 139, 0, 0, Math.PI * 2);
-    ctx.fillStyle = cortex;
-    ctx.fill();
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = "#dce6ed";
-    ctx.stroke();
+    paint.beginPath();
+    paint.ellipse(0, -4, 126, 139, 0, 0, Math.PI * 2);
+    paint.fillStyle = cortex;
+    paint.fill();
+    paint.lineWidth = 3;
+    paint.strokeStyle = cortex;
+    paint.stroke();
 
     // Белое вещество левого полушария
-    ctx.beginPath();
-    ctx.moveTo(-5, -116);
-    ctx.bezierCurveTo(-65, -125, -108, -78, -105, -15);
-    ctx.bezierCurveTo(-110, 55, -66, 111, -8, 116);
-    ctx.bezierCurveTo(-25, 60, -24, -55, -5, -116);
-    ctx.fillStyle = white;
-    ctx.fill();
+    paint.beginPath();
+    paint.moveTo(-5, -116);
+    paint.bezierCurveTo(-65, -125, -108, -78, -105, -15);
+    paint.bezierCurveTo(-110, 55, -66, 111, -8, 116);
+    paint.bezierCurveTo(-25, 60, -24, -55, -5, -116);
+    paint.fillStyle = white;
+    paint.fill();
 
     // Белое вещество правого полушария
-    ctx.beginPath();
-    ctx.moveTo(5, -116);
-    ctx.bezierCurveTo(65, -125, 108, -78, 105, -15);
-    ctx.bezierCurveTo(110, 55, 66, 111, 8, 116);
-    ctx.bezierCurveTo(25, 60, 24, -55, 5, -116);
-    ctx.fill();
+    paint.beginPath();
+    paint.moveTo(5, -116);
+    paint.bezierCurveTo(65, -125, 108, -78, 105, -15);
+    paint.bezierCurveTo(110, 55, 66, 111, 8, 116);
+    paint.bezierCurveTo(25, 60, 24, -55, 5, -116);
+    paint.fill();
 
     // Глубокие структуры
-    ctx.fillStyle = deep;
-    ctx.beginPath();
-    ctx.ellipse(-37, -4, 23, 39, -0.15, 0, Math.PI * 2);
-    ctx.fill();
+    paint.fillStyle = deep;
+    paint.beginPath();
+    paint.ellipse(-37, -4, 23, 39, -0.15, 0, Math.PI * 2);
+    paint.fill();
 
-    ctx.beginPath();
-    ctx.ellipse(37, -4, 23, 39, 0.15, 0, Math.PI * 2);
-    ctx.fill();
+    paint.beginPath();
+    paint.ellipse(37, -4, 23, 39, 0.15, 0, Math.PI * 2);
+    paint.fill();
 
     // Мозолистое тело
-    ctx.beginPath();
-    ctx.ellipse(0, -40, 39, 13, 0, Math.PI, Math.PI * 2);
-    ctx.strokeStyle = cortex;
-    ctx.lineWidth = 7;
-    ctx.stroke();
+    paint.beginPath();
+    paint.ellipse(0, -40, 39, 13, 0, Math.PI, Math.PI * 2);
+    paint.strokeStyle = cortex;
+    paint.lineWidth = 7;
+    paint.stroke();
 
     // Боковые желудочки
-    ctx.fillStyle = fluid;
-    ctx.beginPath();
-    ctx.moveTo(-5, -19);
-    ctx.bezierCurveTo(-19, -47, -62, -49, -62, -22);
-    ctx.bezierCurveTo(-62, -3, -35, 5, -9, 17);
-    ctx.bezierCurveTo(-17, -1, -12, -10, -5, -19);
-    ctx.fill();
+    paint.fillStyle = fluid;
+    paint.beginPath();
+    paint.moveTo(-5, -19);
+    paint.bezierCurveTo(-19, -47, -62, -49, -62, -22);
+    paint.bezierCurveTo(-62, -3, -35, 5, -9, 17);
+    paint.bezierCurveTo(-17, -1, -12, -10, -5, -19);
+    paint.fill();
 
-    ctx.beginPath();
-    ctx.moveTo(5, -19);
-    ctx.bezierCurveTo(19, -47, 62, -49, 62, -22);
-    ctx.bezierCurveTo(62, -3, 35, 5, 9, 17);
-    ctx.bezierCurveTo(17, -1, 12, -10, 5, -19);
-    ctx.fill();
+    paint.beginPath();
+    paint.moveTo(5, -19);
+    paint.bezierCurveTo(19, -47, 62, -49, 62, -22);
+    paint.bezierCurveTo(62, -3, 35, 5, 9, 17);
+    paint.bezierCurveTo(17, -1, 12, -10, 5, -19);
+    paint.fill();
 
     // Третий желудочек
-    ctx.beginPath();
-    ctx.ellipse(0, 14, 5, 19, 0, 0, Math.PI * 2);
-    ctx.fill();
+    paint.beginPath();
+    paint.ellipse(0, 14, 5, 19, 0, 0, Math.PI * 2);
+    paint.fill();
 
     // Мозжечок
-    ctx.beginPath();
-    ctx.ellipse(0, 103, 48, 27, 0, 0, Math.PI * 2);
-    ctx.fillStyle = deep;
-    ctx.fill();
+    paint.beginPath();
+    paint.ellipse(0, 103, 48, 27, 0, 0, Math.PI * 2);
+    paint.fillStyle = deep;
+    paint.fill();
 
     // Условные борозды коры
-    ctx.strokeStyle = "rgba(35,55,70,.55)";
-    ctx.lineWidth = 2;
+    paint.strokeStyle = "rgba(0,0,0,.35)";
+    paint.lineWidth = 2;
 
     for (let side of [-1, 1]) {
       for (let i = 0; i < 5; i++) {
-        ctx.beginPath();
-        ctx.moveTo(side * (75 + i * 5), -85 + i * 25);
-        ctx.quadraticCurveTo(
+        paint.beginPath();
+        paint.moveTo(side * (75 + i * 5), -85 + i * 25);
+        paint.quadraticCurveTo(
           side * (112 + i * 2),
           -65 + i * 27,
           side * (92 + i * 3),
           -42 + i * 25
         );
-        ctx.stroke();
+        paint.stroke();
       }
     }
 
-    ctx.restore();
+    paint.restore();
 
-    // Условный шум: зависит от NEX, матрицы и толщины
-    const noise = Math.max(
-      0,
-      Math.min(1, 0.7 - nex / 8 + (mat - 256) / 1200 + (4 - th) / 20)
-    );
-
-    let seed = 123;
-    const amount = Math.round(noise * 1400);
-
-    for (let i = 0; i < amount; i++) {
-      seed = (seed * 16807) % 2147483647;
-      const x = seed % 420;
-      seed = (seed * 16807) % 2147483647;
-      const y = seed % 340;
-
-      ctx.fillStyle = i % 2
-        ? "rgba(255,255,255,.18)"
-        : "rgba(0,0,0,.18)";
-      ctx.fillRect(x, y, 1.5, 1.5);
+    // Resample the schematic through a display grid reflecting acquisition matrix.
+    const sampled=document.createElement("canvas");
+    sampled.width=Math.max(24,Math.round(v.mat/2));
+    sampled.height=Math.round(sampled.width*340/420);
+    const sc=sampled.getContext("2d");
+    sc.drawImage(scene,0,0,sampled.width,sampled.height);
+    // Fixed seed; display noise falls with geometric SNR. Signal dependence is
+    // already represented by the tissue intensities. Not measured MRI noise.
+    const im=sc.getImageData(0,0,sampled.width,sampled.height);
+    let seed=123;
+    const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+    const sigma=Math.min(45,7/r.geometrySNR);
+    for(let i=0;i<im.data.length;i+=4){
+      const n=(rnd()+rnd()+rnd()+rnd()-2)*sigma;
+      for(let j=0;j<3;j++)im.data[i+j]=Math.max(0,Math.min(255,im.data[i+j]+n));
     }
+    sc.putImageData(im,0,0);
+    ctx.imageSmoothingEnabled=false;
+    ctx.drawImage(sampled,0,0,420,340);
   }
-
-  document.querySelectorAll("#contrastModes button").forEach(button => {
-    button.style.background = "#1b3a4e";
-    button.style.color = "#e8f2f7";
-    button.style.border = "1px solid #24465d";
-
-    button.addEventListener("click", () => {
-      mode = button.dataset.mode;
-
-      document.querySelector("#modeInfo").textContent =
-        descriptions[mode];
-
-      document.querySelectorAll("#contrastModes button").forEach(b => {
-        b.style.background =
-          b.dataset.mode === mode ? "#54d4e8" : "#1b3a4e";
-        b.style.color =
-          b.dataset.mode === mode ? "#06202c" : "#e8f2f7";
-      });
-
-      draw();
-    });
+  document.querySelectorAll("#contrastModes button").forEach(button=>{
+    button.addEventListener("click",()=>window.dispatchEvent(new CustomEvent("mri:preset",{detail:button.dataset.mode})));
   });
-
-  ["tr", "te", "mat", "nex", "th", "fov"].forEach(id => {
-    const control = document.querySelector("#" + id);
-    if (control) control.addEventListener("input", draw);
-  });
-
+  document.addEventListener("mri:change",draw);
   draw();
 })();
-
